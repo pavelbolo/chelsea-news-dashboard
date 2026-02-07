@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f4; padding: 20px 0;">
+    <tr>
+      <td align="center">
+        <table width="640" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #034694 0%, #001489 100%); padding: 30px 40px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">Chelsea FC Daily News</h1>
+              <p style="margin: 8px 0 0; color: #b8c9e8; font-size: 14px;">{{ date }} &mdash; {{ total_articles }} articles found</p>
+            </td>
+          </tr>
+
+          <!-- Category Breakdown -->
+          <tr>
+            <td style="padding: 30px 40px 10px;">
+              <h2 style="margin: 0 0 16px; color: #034694; font-size: 18px; font-weight: 600; border-bottom: 2px solid #034694; padding-bottom: 8px;">News Breakdown by Category</h2>
+              <table width="100%" cellpadding="0" cellspacing="0">
+                {% for category, articles in categorized.items() %}
+                <tr>
+                  <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="width: 24px; vertical-align: middle;">
+                          <span style="font-size: 16px;">{{ category_icons[category] }}</span>
+                        </td>
+                        <td style="padding-left: 8px; vertical-align: middle;">
+                          <span style="color: #333; font-size: 14px; font-weight: 600;">{{ category }}</span>
+                        </td>
+                        <td style="text-align: right; vertical-align: middle;">
+                          <span style="background-color: #034694; color: #fff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px;">{{ articles|length }}</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                {% endfor %}
+              </table>
+
+              <!-- Bar chart -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 16px;">
+                {% for category, articles in categorized.items() %}
+                <tr>
+                  <td style="width: 110px; padding: 4px 8px 4px 0; font-size: 11px; color: #666; text-align: right;">{{ category }}</td>
+                  <td style="padding: 4px 0;">
+                    <div style="background-color: #034694; height: 18px; border-radius: 4px; width: {{ (articles|length / max_count * 100)|int }}%; min-width: 20px;"></div>
+                  </td>
+                  <td style="width: 30px; padding: 4px 0 4px 6px; font-size: 11px; color: #666;">{{ articles|length }}</td>
+                </tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+
+          <!-- Top 5 Articles -->
+          <tr>
+            <td style="padding: 30px 40px 10px;">
+              <h2 style="margin: 0 0 16px; color: #034694; font-size: 18px; font-weight: 600; border-bottom: 2px solid #034694; padding-bottom: 8px;">Top 5 Most Popular</h2>
+            </td>
+          </tr>
+
+          {% for article in top_articles %}
+          <tr>
+            <td style="padding: 0 40px 20px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden;">
+                <tr>
+                  <td style="padding: 16px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td>
+                          <!-- Rank badge -->
+                          <span style="display: inline-block; background-color: {% if loop.index == 1 %}#d4a017{% elif loop.index == 2 %}#8a8a8a{% elif loop.index == 3 %}#cd7f32{% else %}#034694{% endif %}; color: #fff; font-size: 12px; font-weight: 700; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; margin-right: 8px;">{{ loop.index }}</span>
+                          <span style="display: inline-block; background-color: #e8eef6; color: #034694; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px;">{{ article.category }}</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-top: 10px;">
+                          <a href="{{ article.url }}" style="color: #1a1a1a; font-size: 15px; font-weight: 600; text-decoration: none; line-height: 1.4;">{{ article.title }}</a>
+                        </td>
+                      </tr>
+                      {% if article.description %}
+                      <tr>
+                        <td style="padding-top: 6px;">
+                          <p style="margin: 0; color: #666; font-size: 13px; line-height: 1.5;">{{ article.description|truncate(150) }}</p>
+                        </td>
+                      </tr>
+                      {% endif %}
+                      <tr>
+                        <td style="padding-top: 10px;">
+                          <span style="color: #999; font-size: 11px;">{{ article.source }} &bull; {{ article.published_at_formatted }}</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endfor %}
+
+          {% if not top_articles %}
+          <tr>
+            <td style="padding: 20px 40px 30px; text-align: center;">
+              <p style="color: #999; font-size: 14px;">No Chelsea FC news found in the past 24 hours.</p>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- All Articles by Category -->
+          {% for category, articles in categorized.items() %}
+          <tr>
+            <td style="padding: 20px 40px 10px;">
+              <h3 style="margin: 0 0 12px; color: #034694; font-size: 16px; font-weight: 600;">{{ category_icons[category] }} {{ category }} ({{ articles|length }})</h3>
+            </td>
+          </tr>
+          {% for article in articles %}
+          <tr>
+            <td style="padding: 0 40px 12px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="border-left: 3px solid #034694; padding: 8px 12px;">
+                    <a href="{{ article.url }}" style="color: #1a1a1a; font-size: 13px; font-weight: 600; text-decoration: none;">{{ article.title }}</a>
+                    <br>
+                    <span style="color: #999; font-size: 11px;">{{ article.source }} &bull; {{ article.published_at_formatted }}</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endfor %}
+          {% endfor %}
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 30px 40px; background-color: #f9fafb; border-top: 1px solid #e5e7eb; text-align: center;">
+              <p style="margin: 0; color: #999; font-size: 11px;">Chelsea FC Daily News Dashboard</p>
+              <p style="margin: 4px 0 0; color: #bbb; font-size: 10px;">Powered by NewsAPI.org &bull; Sent via SendGrid</p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
